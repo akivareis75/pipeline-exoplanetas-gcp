@@ -1,0 +1,10 @@
+name = "analyzer"
+uuid = "e3d9e02c-..."
+version = "0.1.0"
+
+[deps]
+CSV = "336ed68f-..."
+DataFrames = "a93c6f00-..."
+Optim = "429524aa-..."       # Para otimização não-linear e busca de parâmetros orbitais
+LsqFit = "2d8b8529-..."      # Para ajuste de curvas (ex: modelos de trânsito Mandel-Agol)
+JSON = "682c06a0-..."        # Para ler o payload da fila ou variáveis de ambiente

@@ -1,0 +1,44 @@
+name: Deploy Go Orchestrator to Cloud Run
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'go-orchestrator/**'
+
+env:
+  GCP_REGION: us-central1
+  SERVICE_NAME: go-exoplanet-orchestrator
+  GAR_LOCATION: us-central1-docker.pkg.dev/ged-app-br/repo-nome
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: 'read'
+      id-token: 'write'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }} # Salve a chave de serviço nas configurações do repositório
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and Push Container to Artifact Registry
+        run: |
+          cd go-orchestrator
+          gcloud builds submit --tag ${{ env.GAR_LOCATION }}/${{ env.SERVICE_NAME }}:${{ github.sha }}
+
+      - name: Deploy to Cloud Run
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE_NAME }}
+          image: ${{ env.GAR_LOCATION }}/${{ env.SERVICE_NAME }}:${{ github.sha }}
+          region: ${{ env.GCP_REGION }}
+          flags: '--allow-unauthenticated' # Para PoC publica; remova em produção
